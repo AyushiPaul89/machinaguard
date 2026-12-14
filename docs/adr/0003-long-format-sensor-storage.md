@@ -1,6 +1,6 @@
 # ADR-0003 — Store sensor readings long-format, derive a wide feature table
 
-- **Status:** Proposed — ⚠️ **derive this yourselves in Phase 3 before accepting**
+- **Status:** Accepted — validated by measurement, see Validation below
 - **Date:** 2026-12-14
 - **Deciders:** both team members
 
@@ -77,15 +77,73 @@ Avoids the second table. Rejected because the ML pipeline would re-pivot the sam
 
 Purpose-built for this. Rejected because plain Postgres with the right composite index handles tens of millions of rows comfortably, and adding an extension means a non-standard image, a constrained hosting choice, and a dependency we cannot yet justify. Native declarative partitioning is the cheaper next step if we outgrow plain tables.
 
-## Validation required
+## Validation
 
-Before this ADR is accepted, Phase 3 must produce real numbers:
+Measured on 2026-12-14 against PostgreSQL 16 with **500,000 readings**
+(10 machines x 5 sensors x 10,000 points), table 151 MB, index 49 MB.
+Reproduce with `scripts/benchmark/index_benchmark.sql`.
 
-1. Generate ~500k readings.
-2. `EXPLAIN ANALYZE` a 7-day single-sensor range query **with and without** the composite index.
-3. Record both timings in this file.
+### The query that matters: 24-hour single-sensor trend
 
-> Replace this line with the measured result, e.g. *"7-day range query: 2.4 s sequential scan → 18 ms index scan."* A measured number is worth more in an interview than any amount of reasoning about indexes.
+| Configuration | Plan | Execution | Buffers |
+|---|---|---|---|
+| With `ix_sensor_readings_lookup` | Bitmap Index Scan | **2.601 ms** | 822 |
+| Index scans disabled | Parallel Seq Scan | **32.186 ms** | 5,630 |
+
+The index is worth **12x** on execution time and **6.8x** on buffers read. The
+sequential plan discards 166,187 rows by filter to return 1,440; the index
+touches 22 buffers to find the same rows.
+
+12x is a smaller multiple than one might expect, because 500k rows still fits
+in shared buffers — every scan above is `shared hit`, none went to disk. The
+gap widens sharply once the table exceeds memory, which is the realistic
+production case and the reason the index matters more than this number
+suggests, not less.
+
+### Column order is not arbitrary
+
+A second index leading with the range predicate,
+`(recorded_at DESC, machine_id, sensor_code)`, was created alongside the first
+and the query re-planned. **The planner ignored it** and still chose
+`ix_sensor_readings_lookup` (2.276 ms). Equality predicates must precede the
+range predicate: a B-tree can only range-scan on its trailing column, so
+leading with `recorded_at` forces every machine's rows in the window to be
+examined.
+
+That settles the open question in Consequences, and it is a better answer than
+the reasoning alone: the planner was given both options and rejected the naive
+one.
+
+### A problem this benchmark found
+
+The dashboard tile query -- latest value per sensor for one machine, written as
+`DISTINCT ON (sensor_code) ... ORDER BY sensor_code, recorded_at DESC` --
+executes in **95.770 ms**. It sorts 50,000 rows to return 5.
+
+For a dashboard showing 10 machines that is roughly one second, against a p95
+budget of 300 ms for the whole request in `docs/PRD.md`. **This is a real
+defect, found before any UI existed to expose it.**
+
+`DISTINCT ON` cannot use the index's DESC ordering to stop early; it must read
+every reading for the machine. The fix is a lateral join taking one row per
+sensor, which turns 50,000 rows into 5 index lookups:
+
+```sql
+SELECT s.sensor_code, r.recorded_at, r.value
+FROM machine_sensors s
+CROSS JOIN LATERAL (
+    SELECT recorded_at, value
+    FROM sensor_readings
+    WHERE machine_id = s.machine_id AND sensor_code = s.sensor_code
+    ORDER BY recorded_at DESC
+    LIMIT 1
+) r
+WHERE s.machine_id = :machineId;
+```
+
+Tracked for Phase 9, where the dashboard is built. Not fixed here because the
+endpoint does not exist yet and a fix without a test that demonstrates the
+regression is not worth committing.
 
 ## Revisit if
 
