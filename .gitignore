@@ -1,0 +1,60 @@
+# ---- Secrets: never commit ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# ---- Java / Maven ----
+target/
+*.class
+*.jar
+!**/maven-wrapper.jar
+*.war
+.mvn/wrapper/maven-wrapper.properties.bak
+
+# ---- Node / frontend ----
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+coverage/
+playwright-report/
+test-results/
+
+# ---- Python / ML ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# ---- Model artifacts: metadata is committed, binaries are not ----
+ml-service/artifacts/*.joblib
+ml-service/artifacts/*.pkl
+ml-service/artifacts/*.onnx
+!ml-service/artifacts/registry.json
+
+# ---- Data: seed files are committed, bulk data is not ----
+*.csv
+!infra/seed/*.csv
+ml-service/data/
+*.parquet
+
+# ---- IDE / OS ----
+.idea/
+*.iml
+.vscode/
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Logs ----
+*.log
+logs/
