@@ -19,16 +19,16 @@ START = datetime(2026, 1, 6, 0, 0, tzinfo=UTC)  # a Tuesday
 
 
 def make_spec(scenario_name: str = "normal", **overrides) -> RunSpec:
-    defaults = dict(
-        machine_code="CNC-004",
-        scenario=get_scenario(scenario_name),
-        start=START,
-        duration=timedelta(days=7),
-        interval_seconds=300,
-        seed=42,
-        shift_pattern=False,
-        dropout_rate=0.0,
-    )
+    defaults = {
+        "machine_code": "CNC-004",
+        "scenario": get_scenario(scenario_name),
+        "start": START,
+        "duration": timedelta(days=7),
+        "interval_seconds": 300,
+        "seed": 42,
+        "shift_pattern": False,
+        "dropout_rate": 0.0,
+    }
     defaults.update(overrides)
     return RunSpec(**defaults)  # type: ignore[arg-type]
 

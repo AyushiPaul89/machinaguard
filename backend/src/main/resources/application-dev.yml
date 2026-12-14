@@ -1,0 +1,21 @@
+# Local development. Verbose, permissive, never used in production.
+spring:
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        # Surfaces the N+1 problem instead of hiding it. Watch the query count
+        # on list endpoints.
+        generate_statistics: true
+
+logging:
+  level:
+    com.machinaguard: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+    org.flywaydb: INFO
+
+management:
+  endpoint:
+    health:
+      show-details: always

@@ -4,7 +4,7 @@
 
 An AI/ML-powered predictive-maintenance and machine-health monitoring platform for small and medium-sized manufacturing companies, built around CNC machines.
 
-> 🚧 **Status: in development — Phase 1 of 26.** Product definition and architecture are complete; application code is in progress. See the [roadmap](docs/ROADMAP.md) for the full plan.
+**Status:** in development. Schema, simulator and backend foundation are in place; authentication, ingestion, the dashboard and the ML service are next. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ---
 
