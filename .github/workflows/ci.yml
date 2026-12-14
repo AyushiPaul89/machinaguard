@@ -7,6 +7,11 @@ on:
   # meant a stacked pull request -- one feature branch based on another -- got
   # no CI at all, which is exactly where it is most needed.
   pull_request:
+  # Lets a run be started by hand from the Actions tab. Needed because a
+  # push to a feature branch fires neither the push trigger (which is scoped
+  # to main and develop) nor, reliably, a pull_request synchronize event when
+  # the pull request's base is changed at about the same time.
+  workflow_dispatch:
 
 # A new push to the same branch cancels the previous run. Without this, a
 # branch pushed three times in a minute queues three full builds.
