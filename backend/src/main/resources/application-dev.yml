@@ -19,3 +19,9 @@ management:
   endpoint:
     health:
       show-details: always
+
+machinaguard:
+  jwt:
+    # Development only. Production reads JWT_SECRET from the environment and
+    # fails to start without it.
+    secret: dev-only-secret-not-for-production-use-min-32-chars

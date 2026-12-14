@@ -3,6 +3,7 @@ package com.machinaguard.tenancy.service;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,6 +50,7 @@ public class FactoryService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public FactoryResponse create(UUID organizationId, CreateFactoryRequest request) {
         if (factories.existsByOrganizationIdAndCode(organizationId, request.code())) {
             throw new ConflictException(

@@ -10,3 +10,9 @@ logging:
   level:
     org.testcontainers: WARN
     com.github.dockerjava: WARN
+
+machinaguard:
+  jwt:
+    secret: test-only-secret-value-at-least-32-characters-long
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
