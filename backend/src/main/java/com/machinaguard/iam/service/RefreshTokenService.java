@@ -35,11 +35,14 @@ public class RefreshTokenService {
     private static final Logger log = LoggerFactory.getLogger(RefreshTokenService.class);
 
     private final RefreshTokenRepository tokens;
+    private final SessionRevoker revoker;
     private final JwtProperties properties;
     private final SecureRandom random = new SecureRandom();
 
-    public RefreshTokenService(RefreshTokenRepository tokens, JwtProperties properties) {
+    public RefreshTokenService(
+            RefreshTokenRepository tokens, SessionRevoker revoker, JwtProperties properties) {
         this.tokens = tokens;
+        this.revoker = revoker;
         this.properties = properties;
     }
 
@@ -82,7 +85,7 @@ public class RefreshTokenService {
             log.warn(
                     "Replayed refresh token for user {} -- revoking all sessions",
                     presented.getUser().getId());
-            tokens.revokeAllForUser(presented.getUser().getId(), now);
+            revoker.revokeAllForUser(presented.getUser().getId(), now);
             throw new BusinessException(
                     HttpStatus.UNAUTHORIZED,
                     "REFRESH_TOKEN_REUSED",
@@ -96,7 +99,7 @@ public class RefreshTokenService {
 
         User user = presented.getUser();
         if (!user.canAuthenticate()) {
-            tokens.revokeAllForUser(user.getId(), now);
+            revoker.revokeAllForUser(user.getId(), now);
             throw new BusinessException(
                     HttpStatus.UNAUTHORIZED, "ACCOUNT_DISABLED", "This account is not active");
         }

@@ -173,6 +173,25 @@ class AuthIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
     }
 
+    @Test
+    @DisplayName("login is case-insensitive in the email")
+    void loginIsCaseInsensitive() throws Exception {
+        String email = "mixed-" + UUID.randomUUID() + "@acme.test";
+        createUser(email, Role.PLANT_MANAGER, UserStatus.ACTIVE);
+
+        // Addresses are stored lowercase and uq_users_email_lower enforces
+        // uniqueness on lower(email), so a user who types their address with
+        // capitals must still get in.
+        mvc.perform(
+                        post("/api/v1/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {"email":"%s","password":"%s"}"""
+                                        .formatted(email.toUpperCase(java.util.Locale.ROOT), PASSWORD)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.email").value(email));
+    }
+
     // -------------------------------------------------------------- protected
 
     @Test

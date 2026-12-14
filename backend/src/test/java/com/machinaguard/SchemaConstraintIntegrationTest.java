@@ -87,11 +87,11 @@ class SchemaConstraintIntegrationTest extends IntegrationTest {
         // mode that would show a dead machine as healthy. It must be impossible.
         assertThatThrownBy(() -> jdbc.update(
                         """
-                        INSERT INTO machine_health (organization_id, machine_id, score, band,
+                        INSERT INTO machine_health (machine_id, health_score, band,
                                                     unavailable_reason, computed_at)
-                        VALUES (?, ?, 95, 'HEALTHY', 'NO_DATA', now())
+                        VALUES (?, 95, 'HEALTHY', 'NO_DATA', now())
                         """,
-                        orgId, machine))
+                        machine))
                 .hasMessageContaining("ck_machine_health_null_consistency");
     }
 
@@ -103,11 +103,11 @@ class SchemaConstraintIntegrationTest extends IntegrationTest {
 
         assertThatThrownBy(() -> jdbc.update(
                         """
-                        INSERT INTO machine_health (organization_id, machine_id, score, band,
+                        INSERT INTO machine_health (machine_id, health_score, band,
                                                     computed_at)
-                        VALUES (?, ?, NULL, NULL, now())
+                        VALUES (?, NULL, NULL, now())
                         """,
-                        orgId, machine))
+                        machine))
                 .hasMessageContaining("ck_machine_health_null_consistency");
     }
 
@@ -186,7 +186,7 @@ class SchemaConstraintIntegrationTest extends IntegrationTest {
                         VALUES (?, 'TEMPERATURE', '2026-01-06T10:00:00Z', 62.4)
                         """,
                         machine))
-                .hasMessageContaining("uq_sensor_readings_point");
+                .hasMessageContaining("uq_sensor_readings");
     }
 
     // ----------------------------------------------------------- machine_sensors
@@ -204,12 +204,12 @@ class SchemaConstraintIntegrationTest extends IntegrationTest {
         // against it in every consumer.
         assertThatThrownBy(() -> jdbc.update(
                         """
-                        INSERT INTO machine_sensors (machine_id, sensor_definition_id, sensor_code,
+                        INSERT INTO machine_sensors (machine_id, sensor_definition_id,
                                                      warn_high, alarm_high)
-                        VALUES (?, ?, 'VIBRATION_RMS', 9.0, 4.0)
+                        VALUES (?, ?, 9.0, 4.0)
                         """,
                         machine, sensorDef))
-                .hasMessageContaining("ck_machine_sensors_threshold_order");
+                .hasMessageContaining("ck_machine_sensors_high_nesting");
     }
 
     // ----------------------------------------------------- cross-tenant hygiene

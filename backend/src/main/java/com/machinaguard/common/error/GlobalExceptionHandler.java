@@ -10,6 +10,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -68,6 +70,31 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail onUnreadableBody(HttpMessageNotReadableException ex) {
         return problem(HttpStatus.BAD_REQUEST, "MALFORMED_BODY", "Request body could not be parsed");
+    }
+
+    /**
+     * Method security denials.
+     *
+     * <p>Without this handler the catch-all below turns every {@code
+     * @PreAuthorize} rejection into a 500. The denial is thrown from inside the
+     * service call, so this advice sees it before Spring Security's
+     * {@code ExceptionTranslationFilter} ever gets the chance -- the filter only
+     * handles what propagates out of the dispatcher. A technician attempting a
+     * manager-only action would get "an unexpected error occurred" instead of a
+     * clear 403, and the server log would fill with stack traces for what is
+     * really just normal authorisation working as intended.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail onAccessDenied(AccessDeniedException ex) {
+        return problem(
+                HttpStatus.FORBIDDEN,
+                "FORBIDDEN",
+                "Your role does not permit this action");
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail onAuthentication(AuthenticationException ex) {
+        return problem(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Authentication is required");
     }
 
     @ExceptionHandler(Exception.class)
