@@ -3,7 +3,6 @@ package com.machinaguard.support;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -17,13 +16,18 @@ import org.springframework.test.context.DynamicPropertySource;
  * fails on Postgres is worse than no test, because it creates false confidence
  * in exactly the constraints that protect data integrity.
  *
- * <p>The container is static, so one instance is reused across every test class
- * that extends this. Starting a fresh Postgres per class would add roughly two
- * seconds each and make the suite unpleasant to run often.
+ * <p>The container is static and started in a static block -- the documented
+ * singleton container pattern. One instance is reused across every test class
+ * that extends this; a fresh Postgres per class would add roughly two seconds
+ * each and make the suite unpleasant to run often.
+ *
+ * <p>Deliberately no {@code @Testcontainers} annotation. That annotation manages
+ * the lifecycle of {@code @Container} fields, which this class does not use, so
+ * it would add a dependency and achieve nothing. JVM shutdown stops the
+ * container via Testcontainers' own Ryuk reaper.
  */
 @SpringBootTest
 @ActiveProfiles("test")
-@Testcontainers
 public abstract class IntegrationTest {
 
     static final PostgreSQLContainer<?> POSTGRES =
