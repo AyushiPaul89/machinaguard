@@ -19,9 +19,9 @@ public interface FactoryRepository extends JpaRepository<Factory, UUID> {
      * that gets forgotten. Requiring the organization id in the signature
      * makes the safe call the only available one.
      */
-    Optional<Factory> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    Optional<Factory> findByIdAndOrganization_Id(UUID id, UUID organizationId);
 
-    List<Factory> findAllByOrganizationIdOrderByNameAsc(UUID organizationId);
+    List<Factory> findAllByOrganization_IdOrderByNameAsc(UUID organizationId);
 
-    boolean existsByOrganizationIdAndCode(UUID organizationId, String code);
+    boolean existsByOrganization_IdAndCode(UUID organizationId, String code);
 }

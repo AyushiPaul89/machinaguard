@@ -19,7 +19,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("select u from User u join fetch u.organization where u.email = :email")
     Optional<User> findByEmailWithOrganization(String email);
 
-    Optional<User> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    Optional<User> findByIdAndOrganization_Id(UUID id, UUID organizationId);
 
     boolean existsByEmail(String email);
 }

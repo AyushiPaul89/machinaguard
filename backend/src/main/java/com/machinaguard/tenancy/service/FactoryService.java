@@ -37,14 +37,14 @@ public class FactoryService {
     }
 
     public List<FactoryResponse> list(UUID organizationId) {
-        return factories.findAllByOrganizationIdOrderByNameAsc(organizationId).stream()
+        return factories.findAllByOrganization_IdOrderByNameAsc(organizationId).stream()
                 .map(FactoryResponse::from)
                 .toList();
     }
 
     public FactoryResponse get(UUID organizationId, UUID factoryId) {
         return factories
-                .findByIdAndOrganizationId(factoryId, organizationId)
+                .findByIdAndOrganization_Id(factoryId, organizationId)
                 .map(FactoryResponse::from)
                 .orElseThrow(() -> new NotFoundException("Factory", factoryId));
     }
@@ -52,7 +52,7 @@ public class FactoryService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public FactoryResponse create(UUID organizationId, CreateFactoryRequest request) {
-        if (factories.existsByOrganizationIdAndCode(organizationId, request.code())) {
+        if (factories.existsByOrganization_IdAndCode(organizationId, request.code())) {
             throw new ConflictException(
                     "DUPLICATE_FACTORY_CODE",
                     "A factory with code '%s' already exists".formatted(request.code()));

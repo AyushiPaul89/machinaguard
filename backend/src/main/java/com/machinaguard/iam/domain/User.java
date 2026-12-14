@@ -31,7 +31,7 @@ public class User extends Auditable {
     @JoinColumn(name = "organization_id", nullable = false)
     private Organization organization;
 
-    @Column(name = "email", nullable = false, unique = true)
+    @Column(name = "email", nullable = false, length = 255, unique = true)
     private String email;
 
     /**
@@ -63,10 +63,15 @@ public class User extends Auditable {
     public User(Organization organization, String email, String passwordHash, String fullName,
                 Role role) {
         this.organization = organization;
-        this.email = email;
+        this.email = normaliseEmail(email);
         this.passwordHash = passwordHash;
         this.fullName = fullName;
         this.role = role;
+    }
+
+    /** Lowercase, so it matches uq_users_email_lower. */
+    public static String normaliseEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     public boolean canAuthenticate() {

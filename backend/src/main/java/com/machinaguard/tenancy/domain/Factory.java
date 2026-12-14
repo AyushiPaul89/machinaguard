@@ -39,7 +39,7 @@ public class Factory extends Auditable {
     @Column(name = "location")
     private String location;
 
-    @Column(name = "timezone", nullable = false, length = 60)
+    @Column(name = "timezone", nullable = false, length = 64)
     private String timezone = "Asia/Kolkata";
 
     protected Factory() {}
