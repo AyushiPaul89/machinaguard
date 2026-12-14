@@ -3,8 +3,10 @@ name: CI
 on:
   push:
     branches: [main, develop]
+  # Every pull request, whatever its base. Restricting this to main and develop
+  # meant a stacked pull request -- one feature branch based on another -- got
+  # no CI at all, which is exactly where it is most needed.
   pull_request:
-    branches: [main, develop]
 
 # A new push to the same branch cancels the previous run. Without this, a
 # branch pushed three times in a minute queues three full builds.
