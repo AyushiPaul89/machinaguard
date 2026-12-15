@@ -58,3 +58,8 @@ desktop.ini
 # ---- Logs ----
 *.log
 logs/
+
+# Fitted models are build artifacts derived from customer data: large, and a
+# stale one left in the repository eventually gets deployed by accident.
+ml-service/models/
+*.joblib
