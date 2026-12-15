@@ -12,3 +12,11 @@
 *.sh text eol=lf
 *.ps1 text eol=crlf
 mvnw text eol=lf
+
+# Windows scripts need CRLF. A .cmd file normalised to LF can fail on older
+# shells, and the Maven wrapper's .cmd is how Windows developers build.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# The POSIX Maven wrapper must stay LF -- CI runs it on Linux.
+mvnw text eol=lf

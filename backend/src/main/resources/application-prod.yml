@@ -1,0 +1,21 @@
+# Production. Every value comes from the environment; nothing is defaulted
+# to something usable, so a missing variable fails loudly at startup.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    root: INFO
+    com.machinaguard: INFO
+
+machinaguard:
+  ml-service:
+    base-url: ${ML_SERVICE_URL}
+    internal-key: ${ML_INTERNAL_KEY}

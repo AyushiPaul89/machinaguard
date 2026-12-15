@@ -74,3 +74,37 @@ If a secret is ever committed, treat it as compromised and rotate it immediately
 | Sunday | Demo the week's work running, then write the retro | 45 min |
 
 Nobody holds more than two In Progress issues at a time. Retro notes go in `docs/weekly-log.md`.
+
+## Running Maven on Windows
+
+Use `.\mvnw.cmd` from **PowerShell**, not `./mvnw` from Git Bash.
+
+The POSIX `mvnw` script builds a classpath for `maven-wrapper.jar` using Unix
+paths. Under Git Bash on Windows the JVM receives `/c/Users/...`, which it
+cannot resolve, and the build dies with:
+
+```
+Could not find or load main class org.apache.maven.wrapper.MavenWrapperMain
+```
+
+The jar is present and valid; only the path handed to Java is wrong. The
+symptom looks like a corrupt download, which sends you looking in the wrong
+place -- hence this note.
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot"
+.\mvnw.cmd -B test
+```
+
+Linux and macOS use `./mvnw` as normal; CI runs on Ubuntu and is unaffected.
+
+## Integration tests need Docker
+
+The integration tests start a real PostgreSQL via Testcontainers, so Docker
+Desktop must be running. On Windows that requires WSL2 (`wsl --install
+--no-distribution` if `wsl --status` reports it missing).
+
+Testcontainers is pinned ahead of the version Spring Boot manages: Docker 29
+rejects the API version that older releases negotiate, and the failure reads
+`client version 1.32 is too old`, which does not obviously point at
+Testcontainers.
