@@ -16,3 +16,9 @@ machinaguard:
     secret: test-only-secret-value-at-least-32-characters-long
     access-token-ttl: 15m
     refresh-token-ttl: 7d
+
+  bootstrap:
+    # Off by default in tests. Most tests create their own users, and leaving
+    # it on would log a warning on every context start. BootstrapIntegrationTest
+    # turns it back on explicitly for the cases that exercise it.
+    enabled: false

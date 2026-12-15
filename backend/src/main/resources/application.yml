@@ -65,6 +65,20 @@ machinaguard:
     access-token-ttl: 15m
     refresh-token-ttl: 7d
     issuer: machinaguard
+  bootstrap:
+    # Creates the first organization and administrator, but only against an
+    # empty user table. Safe to leave on: once any user exists it does nothing,
+    # so it cannot mint an administrator against a live system.
+    enabled: ${MG_BOOTSTRAP_ENABLED:true}
+    organization-name: ${MG_BOOTSTRAP_ORG_NAME:MachinaGuard Demo Manufacturing}
+    organization-slug: ${MG_BOOTSTRAP_ORG_SLUG:demo}
+    factory-name: ${MG_BOOTSTRAP_FACTORY_NAME:Main Plant}
+    factory-code: ${MG_BOOTSTRAP_FACTORY_CODE:PLANT-1}
+    admin-email: ${MG_BOOTSTRAP_ADMIN_EMAIL:admin@machinaguard.local}
+    admin-full-name: ${MG_BOOTSTRAP_ADMIN_NAME:System Administrator}
+    # No default, by design. Unset means no administrator is created and the
+    # reason is logged, rather than a known password being baked in.
+    admin-password: ${MG_BOOTSTRAP_ADMIN_PASSWORD:}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   ml-service:

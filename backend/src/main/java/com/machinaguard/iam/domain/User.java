@@ -74,6 +74,18 @@ public class User extends Auditable {
         return email == null ? null : email.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
+    /**
+     * Moves the account from INVITED to ACTIVE.
+     *
+     * <p>New users default to INVITED because an administrator creates the
+     * account before the person has set a password of their own. The first
+     * administrator is the exception: there is nobody above them to activate
+     * the account, so the bootstrap activates it directly.
+     */
+    public void activate() {
+        this.status = UserStatus.ACTIVE;
+    }
+
     public boolean canAuthenticate() {
         return status == UserStatus.ACTIVE;
     }
