@@ -52,7 +52,8 @@ public class AuthService {
     @Transactional
     public TokenResponse login(LoginRequest request, String userAgent) {
         Instant now = Instant.now();
-        Optional<User> found = users.findByEmailWithOrganization(request.email());
+        Optional<User> found =
+                users.findByEmailWithOrganization(User.normaliseEmail(request.email()));
 
         // Always perform a hash comparison, even when the account does not
         // exist, so the two paths cost the same.
@@ -102,7 +103,7 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public UserResponse currentUser(UUID userId, UUID organizationId) {
-        return users.findByIdAndOrganizationId(userId, organizationId)
+        return users.findByIdAndOrganization_Id(userId, organizationId)
                 .map(UserResponse::from)
                 .orElseThrow(
                         () ->
